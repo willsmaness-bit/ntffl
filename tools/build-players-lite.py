@@ -10,6 +10,14 @@ def get(path):
         return json.load(r)
 rosters = get(f'/league/{LEAGUE}/rosters')
 ids = {pid for r in rosters for key in ('players', 'reserve', 'taxi') for pid in (r.get(key) or [])}
+# Also players named in this season's transactions (adds and drops), so the Waivers page can name them.
+for wk in range(1, 19):
+    try:
+        for t in get(f'/league/{LEAGUE}/transactions/{wk}') or []:
+            for key in ('adds', 'drops'):
+                ids.update((t.get(key) or {}).keys())
+    except Exception:
+        pass
 allp = get('/players/nfl')
 out = {}
 for pid in sorted(ids):
